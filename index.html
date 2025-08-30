@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मङ्गलम्</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #e0f2f7;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        /* Advertisement Styling */
+        .ad-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            background-color: #f8f9fa;
+            padding: 10px 0;
+            box-sizing: border-box;
+        }
+        
+        .ad-top, .ad-bottom {
+            width: 320px;
+            height: 50px;
+            background-color: #f1f1f1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px dashed #ccc;
+            margin: 0 auto;
+        }
+        
+        .ad-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        .name-input-section, .quiz-section, .result-section {
+            display: none; /* Hide sections by default */
+        }
+        
+        .name-input-section.active, .quiz-section.active, .result-section.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .input-group input[type="text"] {
+            width: calc(100% - 40px);
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1em;
+            max-width: 400px;
+        }
+        
+        .start-btn {
+            display: block;
+            width: 180px;
+            padding: 12px 0;
+            margin: 20px auto 0;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .start-btn:hover {
+            background-color: #218838;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 1.05em;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            line-height: 1.5;
+            color: #343a40;
+        }
+        
+        .options label {
+            display: flex; /* Use flexbox for alignment */
+            align-items: center; /* Vertically align items */
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            font-size: 1.1em;
+            background-color: #f8f8f8;
+        }
+        
+        .options label:hover {
+            background-color: #e9ecef;
+            border-color: #cce5ff;
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        
+        .next-btn {
+            display: block;
+            width: 180px;
+            padding: 12px 0;
+            margin: 30px auto 0;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .next-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .next-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Feedback colors */
+        .options label.correct {
+            background-color: #d4edda; /* Light green */
+            border-color: #28a745;
+        }
+        
+        .options label.incorrect {
+            background-color: #f8d7da; /* Light red */
+            border-color: #dc3545;
+        }
+
+        .result-section {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #007bff;
+            border-radius: 10px;
+            background-color: #e7f7ff;
+        }
+        
+        .result-section h2 {
+            color: #007bff;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .result-section p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .result-section p strong {
+            color: #343a40;
+        }
+        
+        .result-section .score-detail {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .result-section .score-detail.correct-count { color: #28a745; }
+        .result-section .score-detail.incorrect-count { color: #dc3545; }
+        .result-section .score-detail.unanswered-count { color: #ffc107; }
+        
+        .restart-btn {
+            background-color: #6c757d;
+            margin-top: 30px;
+        }
+        
+        .restart-btn:hover {
+            background-color: #5a6268;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .ad-top, .ad-bottom {
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Ad Container -->
+    <div class="ad-container">
+        <div>
+            <div class="ad-label">विज्ञापन</div>
+            <div class="ad-top">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '4b505c9273cf9161c278efee028f35e2',
+                        'format' : 'iframe',
+                        'height' : 50,
+                        'width' : 320,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/4b505c9273cf9161c278efee028f35e2/invoke.js"></script>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>मङ्गलम्</h1>
+
+        <div id="nameInputSection" class="name-input-section active">
+            <div class="input-group">
+                <label for="userName">अपना नाम दर्ज करें:</label>
+                <input type="text" id="userName" placeholder="अपना नाम यहाँ लिखें" required>
+            </div>
+            <button id="startButton" class="start-btn">क्विज शुरू करें</button>
+        </div>
+
+        <div id="quizSection" class="quiz-section">
+            <div class="question-block">
+                <span class="question-number" id="currentQuestionNumber"></span>
+                <p class="question-text" id="questionText"></p>
+                <form id="quizForm">
+                    <div class="options" id="optionsContainer">
+                        <!-- Options will be loaded here by JavaScript -->
+                    </div>
+                    <button type="button" id="nextButton" class="next-btn">अगला प्रश्न</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultSection" class="result-section">
+            <h2>क्विज परिणाम</h2>
+            <p><strong>परीक्षार्थी:</strong> <span id="displayUserName"></span></p>
+            <p class="score-detail correct-count">सही उत्तर: <span id="correctCount">0</span></p>
+            <p class="score-detail incorrect-count">गलत उत्तर: <span id="incorrectCount">0</span></p>
+            <p class="score-detail unanswered-count">छोड़े गए प्रश्न: <span id="unansweredCount">0</span></p>
+            <button id="restartButton" class="next-btn restart-btn">पुनः प्रयास करें</button>
+        </div>
+    </div>
+
+    <!-- Bottom Ad Container -->
+    <div class="ad-container">
+        <div>
+            <div class="ad-label">विज्ञापन</div>
+            <div class="ad-bottom">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '4b505c9273cf9161c278efee028f35e2',
+                        'format' : 'iframe',
+                        'height' : 50,
+                        'width' : 320,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/4b505c9273cf9161c278efee028f35e2/invoke.js"></script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "उपनिषद् किसका अंतिम भाग है?",
+                options: ["A) रामायणम्", "B) महाभारतम्", "C) वैदिक साहित्यम्", "D) भगवद्गीता"],
+                answer: "C"
+            },
+            {
+                q: "'सत्यमेव जयते' कहाँ से लिया गया है?",
+                options: ["A) मुण्डकोपनिषद्", "B) कठोपनिषद्", "C) ईशावास्योपनिषद्", "D) श्वेताश्वतरोपनिषद्"],
+                answer: "A"
+            },
+            {
+                q: "'अणोरणीयान् महतो महीयान्' यह किस उपनिषद् का श्लोक है?",
+                options: ["A) मुण्डकोपनिषद्", "B) कठोपनिषद्", "C) ईशावास्योपनिषद्", "D) बृहदारण्यकोपनिषद्"],
+                answer: "B"
+            },
+            {
+                q: "'मंगलम्' पाठ में कितने मंत्र हैं?",
+                options: ["A) चार", "B) पाँच", "C) छः", "D) सात"],
+                answer: "B"
+            },
+            {
+                q: "'सोऽहं' शब्द का संधि-विच्छेद क्या है?",
+                options: ["A) सः + अहम्", "B) सो + अहम्", "C) स + ओहम्", "D) सोह + म्"],
+                answer: "A"
+            },
+            {
+                q: "'तमेव वि�दित्वा' में कौन सी संधि है?",
+                options: ["A) दीर्घ संधि", "B) गुण संधि", "C) वृद्धि संधि", "D) व्यंजन संधि"],
+                answer: "D"
+            },
+            {
+                q: "'हिरण्मयेन पात्रेण' का क्या अर्थ है?",
+                options: ["A) मिट्टी के बर्तन से", "B) सोने के पात्र से", "C) चाँदी के पात्र से", "D) लोहे के पात्र से"],
+                answer: "B"
+            },
+            {
+                q: "'ब्रह्मणो मुखम्' किससे ढका हुआ है?",
+                options: ["A) जल से", "B) सत्य से", "C) असत्य से", "D) हिरण्मय पात्र से"],
+                answer: "D"
+            },
+            {
+                q: "'अणोरणीयान्' का अर्थ क्या है?",
+                options: ["A) महान से महान", "B) छोटे से छोटा", "C) देवलोक का मार्ग", "D) सत्य"],
+                answer: "B"
+            },
+            {
+                q: "महान से भी महान क्या है?",
+                options: ["A) आत्मा", "B) पर्वत", "C) समुद्र", "D) पृथ्वी"],
+                answer: "A"
+            },
+            {
+                q: "प्राणियों के हृदय-रूपी गुफा में कौन निवास करता है?",
+                options: ["A) राक्षस", "B) देव", "C) आत्मा", "D) शरीर"],
+                answer: "C"
+            },
+            {
+                q: "सत्य की विजय होती है या असत्य की?",
+                options: ["A) असत्य की", "B) सत्य की", "C) दोनों की", "D) किसी की नहीं"],
+                answer: "B"
+            },
+            {
+                q: "देवलोक का मार्ग किससे प्रशस्त होता है?",
+                options: ["A) असत्य से", "B) लोभ से", "C) सत्य से", "D) क्रोध से"],
+                answer: "C"
+            },
+            {
+                q: "'यथा नद्यः स्यन्दमानाः' यह श्लोक किस उपनिषद् से है?",
+                options: ["A) मुण्डकोपनिषद्", "B) कठोपनिषद्", "C) ईशावास्योपनिषद्", "D) बृहदारण्यकोपनिषद्"],
+                answer: "A"
+            },
+            {
+                q: "नदियाँ अपना नाम और रूप छोड़कर किसमें मिल जाती हैं?",
+                options: ["A) तालाब में", "B) समुद्र में", "C) नदी में", "D) झरने में"],
+                answer: "B"
+            },
+            {
+                q: "विद्वान पुरुष नाम और रूप से विमुक्त होकर किसे प्राप्त करता है?",
+                options: ["A) परमात्मा को", "B) मोक्ष को", "C) संसार को", "D) परिवार को"],
+                answer: "A"
+            },
+            {
+                q: "'तamेव विदित्वा अति मृत्युमेति' का क्या अर्थ है?",
+                options: ["A) उसे जानकर मृत्यु आती है", "B) उसे जानकर ही मृत्यु को पार किया जा सकता है", "C) उसे जानकर मृत्यु से भय होता है", "D) उसे जानकर मृत्यु प्रिय होती है"],
+                answer: "B"
+            },
+            {
+                q: "'न अन्यः पन्था विद्यते अयनाय' का क्या अर्थ है?",
+                options: ["A) दूसरा मार्ग नहीं है मुक्ति के लिए", "B) दूसरा मार्ग है जाने के लिए", "C) दूसरा मार्ग नहीं है आने के लिए", "D) दूसरा मार्ग है रोकने के लिए"],
+                answer: "A"
+            },
+            {
+                q: "'आत्मा' शब्द का लिंग क्या है?",
+                options: ["A) पुल्लिंग", "B) स्त्रीलिंग", "C) नपुंसक लिंग", "D) तीनों"],
+                answer: "B"
+            },
+            {
+                q: "'हिरण्मयेन' में कौन सी विभक्ति है?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) तृतीया", "D) चतुर्थी"],
+                answer: "C"
+            },
+            {
+                q: "'सत्यस्य मुखम्' में कौन सा समास है?",
+                options: ["A) तत्पुरुष समास", "B) अव्ययीभाव समास", "C) द्वंद्व समास", "D) बहुव्रीहि समास"],
+                answer: "A"
+            },
+            {
+                q: "'विदित्वा' में कौन सा प्रत्यय है?",
+                options: ["A) क्त्वा", "B) ल्यप्", "C) तुमुन्", "D) शतृ"],
+                answer: "A"
+            },
+            {
+                q: "'विमुक्ताः' शब्द का अर्थ है:",
+                options: ["A) मुक्त हुए", "B) बँधे हुए", "C) मिले हुए", "D) छूटे हुए"],
+                answer: "A"
+            },
+            {
+                q: "'नद्यः' शब्द का मूल रूप है:",
+                options: ["A) नद", "B) नदी", "C) नदम्", "D) नद्यु"],
+                answer: "B"
+            },
+            {
+                q: "'ब्रह्मणो' में कौन सी विभक्ति है?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) षष्ठी", "D) सप्तमी"],
+                answer: "C"
+            },
+            {
+                q: "'ज्ञानम्' शब्द का विलोम है:",
+                options: ["A) विज्ञानम्", "B) अज्ञानम्", "C) सन्धिः", "D) क्रिया"],
+                answer: "B"
+            },
+            {
+                q: "'जयते' क्रियापद किस लकार का है?",
+                options: ["A) लट् लकार", "B) लृट् लकार", "C) लोट् लकार", "D) लङ् लकार"],
+                answer: "A"
+            },
+            {
+                q: "'दृश्यते' में कौन सा वाच्य है?",
+                options: ["A) कर्तृवाच्य", "B) कर्मवाच्य", "C) भाववाच्य", "D) कोई नहीं"],
+                answer: "B"
+            },
+            {
+                q: "'अपिहितम्' का अर्थ है:",
+                options: ["A) खुला हुआ", "B) ढका हुआ", "C) दिखाया हुआ", "D) छिपाया हुआ"],
+                answer: "B"
+            },
+            {
+                q: "'तमसः परस्तात्' का अर्थ है:",
+                options: ["A) प्रकाश से परे", "B) अंधकार से परे", "C) मृत्यु से परे", "D) जीवन से परे"],
+                answer: "B"
+            },
+            {
+                q: "वेद कितने हैं?",
+                options: ["A) दो", "B) तीन", "C) चार", "D) पाँच"],
+                answer: "C"
+            },
+            {
+                q: "'वेदाहमेतं पुरुषं महान्तम्' यह मंत्र किस उपनिषद् से है?",
+                options: ["A) कठोपनिषद्", "B) श्वेताश्वतरोपनिषद्", "C) मुण्डकोपनिषद्", "D) ईशावास्योपनिषद्"],
+                answer: "B"
+            },
+            {
+                q: "'सत्य' शब्द का विशेषण क्या होगा?",
+                options: ["A) सत्यम्", "B) सत्येन", "C) सत्यवान्", "D) सत्यस्य"],
+                answer: "C"
+            },
+            {
+                q: "'गुहायाम्' में कौन सी विभक्ति है?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) सप्तमी", "D) षष्ठी"],
+                answer: "C"
+            },
+            {
+                q: "'अशान्तः' का विलोम है:",
+                options: ["A) शान्तः", "B) अशान्तम्", "C) क्रुद्धः", "D) प्रसन्नः"],
+                answer: "A"
+            },
+            {
+                q: "'मृत्युम्' में कौन सी विभक्ति है?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) तृतीया", "D) चतुर्थी"],
+                answer: "B"
+            },
+            {
+                q: "'नृत्यति' धातु का अर्थ है:",
+                options: ["A) गाता है", "B) लिखता है", "C) नाचता है", "D) पढ़ता है"],
+                answer: "C"
+            },
+            {
+                q: "'यथा' का अर्थ है:",
+                options: ["A) कब", "B) कैसे", "C) जहाँ", "D) जैसा"],
+                answer: "D"
+            },
+            {
+                q: "'आसन्ने' का विलोम है:",
+                options: ["A) दूरे", "B) समीपे", "C) उपरम्", "D) अधः"],
+                answer: "A"
+            },
+            {
+                q: "'विहाय' का संधि विच्छेद है:",
+                options: ["A) वि + हाय", "B) विहा + य", "C) वi + हा + य", "D) वि + हा + अ"],
+                answer: "A"
+            },
+            {
+                q: "'पुरुषात्' में कौन सी विभक्ति है?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) तृतीया", "D) पंचमी"],
+                answer: "D"
+            },
+            {
+                q: "'ईश' का क्या अर्थ है?",
+                options: ["A) राजा", "B) ईश्वर", "C) सेवक", "D) मानव"],
+                answer: "B"
+            },
+            {
+                q: "'देवलोकः' में कौन सा समास है?",
+                options: ["A) द्वंद्व", "B) अव्ययीभाव", "C) तत्पुरुष", "D) बहुव्रीहi"],
+                answer: "C"
+            },
+            {
+                q: "'अन्तम्' का विलोम है:",
+                options: ["A) आरम्भम्", "B) मध्यम्", "C) पूर्वम्", "D) पश्चिमम्"],
+                answer: "A"
+            },
+            {
+                q: "'सत्य' का अर्थ है:",
+                options: ["A) झूठ", "B) सच", "C) अच्छा", "D) बुरा"],
+                answer: "B"
+            },
+            {
+                q: "'प्राण' का विलोम है:",
+                options: ["A) जीवनम्", "B) मरणम्", "C) शरीरम्", "D) आत्मा"],
+                answer: "B"
+            },
+            {
+                q: "'नयनम्' में कौन सी संधि है?",
+                options: ["A) दीर्घ", "B) गुण", "C) अयादि", "D) यण"],
+                answer: "C"
+            },
+            {
+                q: "'विद्या' का विलोम है:",
+                options: ["A) ज्ञानम्", "B) अविद्या", "C) शिक्षा", "D) गुरुः"],
+                answer: "B"
+            },
+            {
+                q: "'ध्रुवम्' का अर्थ है:",
+                options: ["A) अस्थिर", "B) स्थिर", "C) पतला", "D) मोटा"],
+                answer: "B"
+            },
+            {
+                q: "'च' का क्या अर्थ है?",
+                options: ["A) और", "B) या", "C) नहीं", "D) कहाँ"],
+                answer: "A"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctAnswersCount = 0;
+        let incorrectAnswersCount = 0;
+        let unansweredQuestionsCount = 0;
+        let userName = "";
+        let hasAnsweredCurrentQuestion = false; // Flag to track if the current question has been answered
+
+        // DOM elements
+        const nameInputSection = document.getElementById('nameInputSection');
+        const quizSection = document.getElementById('quizSection');
+        const resultSection = document.getElementById('resultSection');
+        const userNameInput = document.getElementById('userName');
+        const startButton = document.getElementById('startButton');
+        const currentQuestionNumber = document.getElementById('currentQuestionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const nextButton = document.getElementById('nextButton');
+        const displayUserName = document.getElementById('displayUserName');
+        const correctCount = document.getElementById('correctCount');
+        const incorrectCount = document.getElementById('incorrectCount');
+        const unansweredCount = document.getElementById('unansweredCount');
+        const restartButton = document.getElementById('restartButton');
+
+        // Event Listeners
+        startButton.addEventListener('click', startQuiz);
+        nextButton.addEventListener('click', moveToNextQuestion);
+        restartButton.addEventListener('click', resetQuiz);
+
+        function startQuiz() {
+            userName = userNameInput.value.trim();
+            if (userName === "") {
+                alert("कृपया क्विज शुरू करने से पहले अपना नाम दर्ज करें।");
+                return;
+            }
+
+            nameInputSection.classList.remove('active');
+            quizSection.classList.add('active');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            hasAnsweredCurrentQuestion = false;
+
+            if (currentQuestionIndex < questions.length) {
+                const qData = questions[currentQuestionIndex];
+                currentQuestionNumber.textContent = `प्रश्न ${currentQuestionIndex + 1} / ${questions.length}`;
+                questionText.textContent = qData.q;
+                optionsContainer.innerHTML = ''; // Clear previous options
+
+                qData.options.forEach((option, index) => {
+                    const optionId = `q${currentQuestionIndex}-option${index}`; // Unique ID for input
+                    const label = document.createElement('label');
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `q${currentQuestionIndex}`;
+                    input.value = option.charAt(0); // Assuming options are A), B), C), D)
+                    input.id = optionId; // Assign ID to input
+
+                    label.htmlFor = optionId; // Link label to input via 'for' attribute
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(option));
+
+                    // Add an event listener to the LABEL for selection and feedback
+                    label.addEventListener('click', (e) => {
+                        // Ensure click on label also selects the radio button
+                        if (e.target.type !== 'radio') {
+                            input.checked = true;
+                        }
+                        handleAnswer(input, qData.answer);
+                    });
+
+                    // Add event listener directly to input for consistency, though label's click will trigger it
+                    input.addEventListener('change', () => handleAnswer(input, qData.answer));
+
+                    optionsContainer.appendChild(label);
+                });
+            } else {
+                displayResults();
+            }
+        }
+
+        function handleAnswer(selectedInput, correctAnswer) {
+            if (hasAnsweredCurrentQuestion) return; // Prevent changing answer or re-calculating score for the same question
+
+            hasAnsweredCurrentQuestion = true;
+
+            const selectedLabel = selectedInput.closest('label');
+            const selectedValue = selectedInput.value;
+
+            // Mark the selected answer
+            if (selectedValue === correctAnswer) {
+                selectedLabel.classList.add('correct');
+                correctAnswersCount++;
+            } else {
+                selectedLabel.classList.add('incorrect');
+                incorrectAnswersCount++;
+                // Also highlight the correct answer
+                const allOptions = optionsContainer.querySelectorAll('input[type="radio"]');
+                allOptions.forEach(input => {
+                    if (input.value === correctAnswer) {
+                        input.closest('label').classList.add('correct');
+                    }
+                });
+            }
+
+            // Disable all radio buttons after an answer is chosen
+            optionsContainer.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.disabled = true;
+            });
+        }
+
+        function moveToNextQuestion() {
+            // If the current question was not answered (i.e., 'Next' was clicked without selecting an option)
+            if (!hasAnsweredCurrentQuestion && currentQuestionIndex < questions.length) {
+                unansweredQuestionsCount++;
+            }
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function displayResults() {
+            quizSection.classList.remove('active');
+            resultSection.classList.add('active');
+
+            displayUserName.textContent = userName;
+            correctCount.textContent = correctAnswersCount;
+            incorrectCount.textContent = incorrectAnswersCount;
+            unansweredCount.textContent = unansweredQuestionsCount;
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            correctAnswersCount = 0;
+            incorrectAnswersCount = 0;
+            unansweredQuestionsCount = 0;
+            userName = "";
+            hasAnsweredCurrentQuestion = false;
+
+            userNameInput.value = ""; // Clear name input
+            resultSection.classList.remove('active');
+            nameInputSection.classList.add('active'); // Go back to name input
+        }
+
+        // Initial state: show name input section
+        nameInputSection.classList.add('active');
+    </script>
+</body>
+</html>
